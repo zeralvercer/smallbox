@@ -8,6 +8,9 @@
 
 set -u
 max_age_days=${1:-8}
+case "$max_age_days" in
+  ''|*[!0-9]*) echo "usage: backup-check.sh [max_age_days]" >&2; exit 2 ;;
+esac
 status=0
 warn() { printf 'WARN  %s\n' "$1"; status=1; }
 ok()   { printf 'ok    %s\n' "$1"; }

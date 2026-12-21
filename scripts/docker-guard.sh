@@ -12,7 +12,10 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 0
 fi
 
-containers=$(docker ps -q 2>/dev/null)
+if ! containers=$(docker ps -q 2>/dev/null); then
+  warn "docker daemon unreachable — containers not audited"
+  exit 1
+fi
 if [ -z "$containers" ]; then
   ok "no running containers"
   exit 0

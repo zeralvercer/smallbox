@@ -33,10 +33,14 @@ else
 fi
 
 # --- disk ---------------------------------------------------------------
+seen_fs=" "
 for mount in / /var /srv; do
   [ -d "$mount" ] || continue
   line=$(df -P "$mount" 2>/dev/null | tail -n 1)
   [ -n "$line" ] || continue
+  fs=$(printf '%s' "$line" | awk '{print $1}')
+  case "$seen_fs" in *" $fs "*) continue ;; esac
+  seen_fs="$seen_fs$fs "
   used_pct=$(printf '%s' "$line" | awk '{gsub(/%/,"",$5); print $5}')
   avail=$(printf '%s' "$line" | awk '{print $4}')
   if [ "$used_pct" -ge 85 ]; then
@@ -58,7 +62,8 @@ fi
 
 # --- pending security updates (Debian/Ubuntu) ----------------------------
 if [ -r /var/lib/update-notifier/updates-available ]; then
-  sec=$(grep -c 'security' /var/lib/update-notifier/updates-available 2>/dev/null || echo 0)
+  sec=$(grep -c 'security' /var/lib/update-notifier/updates-available 2>/dev/null)
+  sec=${sec:-0}
   if [ "$sec" -gt 0 ]; then
     warn "updates: security updates pending"
   else
